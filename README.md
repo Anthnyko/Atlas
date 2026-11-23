@@ -1,5 +1,7 @@
 # Atlas
 
+[![CI](https://github.com/Anthnyko/Atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Anthnyko/Atlas/actions/workflows/ci.yml)
+
 Atlas is a full-stack spaced-repetition learning app for creating decks, managing cards, and building a consistent study practice.
 
 Instead of reviewing every card on a fixed schedule, Atlas schedules each review with the SM-2 algorithm — cards you remember easily come back less often, and cards you struggle with come back sooner.
