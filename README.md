@@ -1,4 +1,4 @@
-# Atlas
+# 🌍 Atlas
 
 [![CI](https://github.com/Anthnyko/Atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Anthnyko/Atlas/actions/workflows/ci.yml)
 
@@ -22,7 +22,7 @@ Instead of reviewing every card on a fixed schedule, Atlas schedules each review
 
 
 
-## Features
+## ✨ Features
 
 - Account registration and JWT-based authentication
 
@@ -36,7 +36,7 @@ Instead of reviewing every card on a fixed schedule, Atlas schedules each review
 
 - Responsive React interface
 
-## Tech stack
+## 🛠️ Tech stack
 
 - Frontend: React, TypeScript, Vite, Tailwind CSS, Axios
 
@@ -48,7 +48,7 @@ Instead of reviewing every card on a fixed schedule, Atlas schedules each review
 
 - Testing: Pytest (backend), Vitest and Testing Library (frontend)
 
-## How the scheduling works
+## 🧠 How the scheduling works
 
 Atlas uses the SuperMemo SM-2 algorithm, implemented in `backend/app/core/scheduler.py`.
 
@@ -62,9 +62,9 @@ When you finish a card, you rate how well you remembered it on a scale of 0 to 5
 
 Study sessions serve cards due first, ordered by next review date, and then cards you have never seen. Progress for a deck is reported as total, due, new, and completed cards.
 
-## Getting started
+## 🚀 Getting started
 
-### Prerequisites
+### 📋 Prerequisites
 
 For the Docker setup, you only need:
 
@@ -78,7 +78,7 @@ For local development without Docker, you also need:
 
 - PostgreSQL 15, or another PostgreSQL database you can connect to
 
-### Quick start with Docker Compose
+### 🐳 Quick start with Docker Compose
 
 1. Clone the repository and move into it:
 
@@ -119,7 +119,7 @@ docker compose down
 
 Your data is kept in the `postgres_data` volume. Add `-v` to that command only if you want to delete the database as well.
 
-### Local development without Docker
+### 💻 Local development without Docker
 
 Run the database, backend, and frontend in three terminals. You can run just PostgreSQL in Docker with `docker compose up db` and run the other two locally, which is usually the easiest local setup.
 
@@ -148,9 +148,9 @@ npm run dev
 
 The frontend runs on http://localhost:5173 and expects the API at the address set in `VITE_API_URL`.
 
-## Environment variables
+## 🔑 Environment variables
 
-### Backend
+### ⚙️ Backend
 
 These four variables are required. They are defined in `backend/app/core/config.py`, and there are no defaults — the backend will not start without them.
 
@@ -179,7 +179,7 @@ Use your own `JWT_SECRET` and your own database credentials anywhere outside loc
 
 In the Docker setup, Compose loads environment from `./.env` in the project root and from `./backend/.env.local`. Keep the four required variables available in one of those files before you run `docker compose up`.
 
-### Frontend
+### 🎨 Frontend
 
 | Variable | What it is | Local value |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ In the Docker setup, Compose loads environment from `./.env` in the project root
 
 This is set in `frontend/.env.local` for local development. In production, `frontend/.env.production` points it at the deployed backend.
 
-## API overview
+## 🔌 API overview
 
 The API is a FastAPI application. The interactive documentation at `/docs` is the full reference — this is a summary of the route groups mounted in `backend/app/main.py`.
 
@@ -209,7 +209,7 @@ A study answer is submitted as a quality score from 0 to 5:
 POST /study/submit-answer?card_id=<id>&quality=<0-5>
 ```
 
-## Running the tests
+## ✅ Running the tests
 
 Backend tests cover the SM-2 scheduler and the study card selector:
 
@@ -226,7 +226,7 @@ npm test
 npm run test:watch
 ```
 
-## Project structure
+## 🗂️ Project structure
 
 ```text
 atlas/
@@ -258,12 +258,60 @@ atlas/
 └── README.md
 ```
 
-## Deployment
+## ⚠️ Known limitations
+
+- **Deleting a card can silently fail.** Card delete uses the browser's
+  native `window.confirm` dialog, which some browsers and automated
+  environments suppress — the click then does nothing, with no error.
+  (Deck delete uses the same pattern.)
+- **Refreshing a deep link returns a 404.** There is no SPA fallback on
+  the Render static host, so reloading a URL like `/deck/4` serves a
+  plain Not Found instead of the app.
+- **Grading is invisible.** After grading a card you don't see the
+  next-review date or the new interval, and the dashboard can show
+  "0 cards due" while new cards are still waiting for their first review.
+- **No landing page.** The root URL goes straight to login when logged
+  out; there is no public page explaining the app.
+- **Registration gives no confirmation and doesn't log you in.** After
+  signing up you have to log in separately, with no success message.
+- **No success feedback on create/edit.** Creating or editing a deck or
+  card gives no confirmation that it worked.
+- **The study page shows no deck name, progress, or what each grade
+  schedules.** You grade blind, without context for where you are in
+  the session.
+- **The deck list shows answers beside questions.** Card answers are
+  visible in the list view, which spoils self-testing at a glance.
+- **First load is slow on the free tier.** Render spins the service
+  down when idle, so a cold start can take ~45 seconds (already noted
+  above).
+
+## 🗺️ Planned features
+
+- [ ] Replace `window.confirm` / `window.prompt` with in-page
+  confirmation dialogs (card delete, deck delete, tag prompt)
+- [ ] SPA fallback on Render so deep links survive a refresh
+- [ ] Show next-review date and interval after each grade, and count
+  new cards in the dashboard's due total
+- [ ] Public landing page at the root URL
+- [ ] Registration confirmation + automatic login after signup
+- [ ] Success feedback when creating or editing decks and cards
+- [ ] Study page header with deck name, session progress, and what
+  each grade schedules
+- [ ] Hide answers in the deck list view
+- [ ] Wire up the existing import/export routers (they exist in
+  `backend/app/routers/` but aren't mounted in `main.py` yet)
+- [ ] Run migrations automatically on deploy so the live database
+  can't drift behind the code again
+
+## 🚫 Deliberately out of scope (for now)
+
+- AI-generated decks — considered and set aside; the cost isn't worth
+  it for how little it would be used.
+- Shared / collaborative decks — Atlas is single-user by design.
+- Offline mode.
+
+## ☁️ Deployment
 
 Atlas is deployed on Render, with the frontend and backend as separate services. The production frontend is configured with `VITE_API_URL` pointing at the production backend, and the backend's CORS origins include the production frontend URL and the local development URLs.
 
 A GitHub Actions keepalive workflow (`.github/workflows/keepalive.yml`) pings the backend's `/health/db` endpoint on Mondays and Thursdays to reduce cold starts.
-
-## License
-
-MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Anthony Co.
