@@ -157,8 +157,8 @@ These four variables are required. They are defined in `backend/app/core/config.
 | Variable | What it is | Local example |
 | --- | --- | --- |
 | `DATABASE_URL` | PostgreSQL connection string | See below |
-| `JWT_SECRET` | Secret used to sign JWTs | A long random string of your own |
-| `JWT_ALGORITHM` | JWT signing algorithm | `HS256` |
+| `JWT_SECRET` | Secret used to sign JWTs | Output of `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `JWT_ALGORITHM` | JWT signing algorithm: `HS256`, `HS384` or `HS512` | `HS256` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | How long a login token stays valid, in minutes | `30` |
 
 For the Docker Compose setup, `DATABASE_URL` points at the database service in `docker-compose.yml`:
@@ -185,7 +185,7 @@ In the Docker setup, Compose loads environment from `./.env` in the project root
 | --- | --- | --- |
 | `VITE_API_URL` | Base URL of the backend API | `http://localhost:8000` |
 
-This is set in `frontend/.env.local` for local development. In production, `frontend/.env.production` points it at the deployed backend.
+This is set in `frontend/.env.local` for local development. No `.env` file is committed, so in production set it as an environment variable on the frontend service. Vite reads it at build time, so rebuild after changing it.
 
 ## 🔌 API overview
 
@@ -209,14 +209,31 @@ A study answer is submitted as a quality score from 0 to 5:
 POST /study/submit-answer?card_id=<id>&quality=<0-5>
 ```
 
+## 🔒 Security
+
+- Every route except registration, login, and the health checks requires a login. A test fails if a new route forgets it.
+- Decks, cards, tags, and study history belong to one user. Requests for someone else's return `404`.
+- Passwords are 8 characters to 72 bytes long and hashed with bcrypt.
+- An email is locked for up to 15 minutes after 10 failed logins. Counts are kept in memory, so running several backend processes would need a shared store.
+- Logging out cancels all of that user's tokens, on every device.
+- Inputs have length limits, and requests over 1 MB are refused.
+
 ## ✅ Running the tests
 
-Backend tests cover the SM-2 scheduler and the study card selector:
+Backend tests cover scheduling, authentication, data ownership, input limits, and secrets committed by mistake:
 
 ```bash
 cd backend
 pytest
 ```
+
+They use in-memory SQLite by default. To also test migrations and match production, point them at an **empty** PostgreSQL database. Its tables are deleted on every run:
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres:password@localhost:5432/atlas_test pytest
+```
+
+In PowerShell, run `$env:TEST_DATABASE_URL = "postgresql://..."` first, then `pytest`.
 
 Frontend tests run with Vitest:
 
@@ -224,6 +241,7 @@ Frontend tests run with Vitest:
 cd frontend
 npm test
 npm run test:watch
+npm run lint
 ```
 
 ## 🗂️ Project structure
@@ -240,7 +258,7 @@ atlas/
 │   │   ├── schemas/         # Pydantic request and response schemas
 │   │   └── main.py          # FastAPI app, CORS, router registration, health checks
 │   ├── migrations/          # Alembic migrations
-│   ├── tests/               # Pytest tests for the scheduler and selector
+│   ├── tests/               # Pytest tests
 │   ├── Dockerfile
 │   ├── pytest.ini
 │   └── requirements.txt
@@ -313,5 +331,7 @@ atlas/
 ## ☁️ Deployment
 
 Atlas is deployed on Render, with the frontend and backend as separate services. The production frontend is configured with `VITE_API_URL` pointing at the production backend, and the backend's CORS origins include the production frontend URL and the local development URLs.
+
+Database migrations do not run automatically on Render. Before deploying a version that adds one, run `alembic upgrade head` from `backend/` with `DATABASE_URL` set to the production database. Unset it afterwards, because it overrides your local `.env` file.
 
 A GitHub Actions keepalive workflow (`.github/workflows/keepalive.yml`) pings the backend's `/health/db` endpoint on Mondays and Thursdays to reduce cold starts.
