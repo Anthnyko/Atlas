@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 
 MIN_EASE_FACTOR = 1.3
 DEFAULT_EASE_FACTOR = 2.5
+# About 100 years. Without a limit, intervals grow past the last valid date.
+MAX_INTERVAL_DAYS = 36_500
 
 
 @dataclass(frozen=True)
@@ -44,7 +46,9 @@ def schedule_next_review(
         elif updated_repetitions == 2:
             updated_interval = 6
         else:
-            updated_interval = max(1, round(max(interval, 1) * updated_ease))
+            updated_interval = min(
+                MAX_INTERVAL_DAYS, round(max(interval, 1) * updated_ease)
+            )
 
     return SM2Schedule(
         quality=quality,
