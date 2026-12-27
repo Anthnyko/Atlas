@@ -9,6 +9,7 @@ from app.models.card import Card
 from app.models.deck import Deck
 from app.models.review_history import ReviewHistory
 from app.models.user import User
+from app.schemas.fields import DatabaseId
 
 router = APIRouter(prefix="/study", tags=["study"])
 
@@ -22,7 +23,7 @@ def get_owned_deck(deck_id: int, db: Session, current_user: User) -> Deck:
 
 @router.post("/start/{deck_id}")
 def start_session(
-    deck_id: int,
+    deck_id: DatabaseId,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -33,7 +34,7 @@ def start_session(
 
 @router.get("/next-card/{deck_id}")
 def next_card(
-    deck_id: int,
+    deck_id: DatabaseId,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -46,7 +47,7 @@ def next_card(
 
 @router.post("/submit-answer")
 def submit_answer(
-    card_id: int,
+    card_id: DatabaseId,
     quality: int | None = None,
     was_correct: bool | None = None,
     db: Session = Depends(get_db),
@@ -116,7 +117,7 @@ def submit_answer(
 
 @router.get("/practice/{deck_id}")
 def get_practice_cards(
-    deck_id: int,
+    deck_id: DatabaseId,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -126,7 +127,7 @@ def get_practice_cards(
 
 @router.get("/progress/{deck_id}")
 def study_progress(
-    deck_id: int,
+    deck_id: DatabaseId,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

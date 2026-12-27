@@ -7,12 +7,14 @@ from app.models.card import Card
 from app.models.deck import Deck
 from app.models.tag import Tag
 from app.models.user import User
+from app.schemas.fields import SearchQuery
+from app.schemas.tag import TagOut
 from app.dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/search", tags=["search"])
 
 @router.get("/cards")
-def search_cards(q: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def search_cards(q: SearchQuery, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     results = (
         db.query(Card)
         .join(Deck)
@@ -29,7 +31,7 @@ def search_cards(q: str, db: Session = Depends(get_db), current_user: User = Dep
 
 
 @router.get("/decks")
-def search_decks(q: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def search_decks(q: SearchQuery, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     results = (
         db.query(Deck)
         .filter(Deck.owner_id == current_user.id, Deck.name.ilike(f"%{q}%"))
@@ -38,8 +40,8 @@ def search_decks(q: str, db: Session = Depends(get_db), current_user: User = Dep
     return results
 
 
-@router.get("/tags")
-def search_tags(q: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+@router.get("/tags", response_model=list[TagOut])
+def search_tags(q: SearchQuery, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     results = (
         db.query(Tag).join(Tag.cards).join(Card.deck)
         .filter(Deck.owner_id == current_user.id, Tag.name.ilike(f"%{q}%"))

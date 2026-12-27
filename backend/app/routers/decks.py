@@ -7,6 +7,7 @@ from app.models.deck import Deck
 from app.models.review_history import ReviewHistory
 from app.models.user import User
 from app.schemas.deck import DeckCreate, DeckOut
+from app.schemas.fields import DatabaseId
 from app.core.selector import get_study_counts
 
 router = APIRouter(prefix="/decks", tags=["decks"])
@@ -37,7 +38,7 @@ def create_deck(deck: DeckCreate, db: Session = Depends(get_db), current_user: U
 
 
 @router.get("/{deck_id}", response_model=DeckOut)
-def get_deck(deck_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_deck(deck_id: DatabaseId, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     deck = db.query(Deck).filter(Deck.id == deck_id, Deck.owner_id == current_user.id).first()
     if not deck:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deck not found.")
@@ -45,7 +46,7 @@ def get_deck(deck_id: int, db: Session = Depends(get_db), current_user: User = D
 
 
 @router.delete("/{deck_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_deck(deck_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def delete_deck(deck_id: DatabaseId, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     deck = db.query(Deck).filter(Deck.id == deck_id, Deck.owner_id == current_user.id).first()
     if not deck:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deck not found.")

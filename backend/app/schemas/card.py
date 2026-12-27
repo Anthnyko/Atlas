@@ -1,19 +1,19 @@
 from pydantic import BaseModel
+from app.schemas.fields import CardText, DatabaseId
 from app.schemas.tag import TagOut
 
-class CardBase(BaseModel):
-    front: str
-    back: str
+class CardUpdate(BaseModel):
+    front: CardText
+    back: CardText
 
-class CardCreate(CardBase):
-    deck_id: int
+class CardCreate(CardUpdate):
+    deck_id: DatabaseId
 
-class CardUpdate(CardBase):
-    pass
-
-class CardOut(CardBase):
+class CardOut(BaseModel):
     id: int
     deck_id: int
+    front: str
+    back: str
     tags: list[TagOut] = []
 
     class Config:
