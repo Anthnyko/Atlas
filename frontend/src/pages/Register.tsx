@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 import { register } from '../api/auth'
 
 export default function Register() {
@@ -18,11 +18,7 @@ export default function Register() {
       await register({ email, password })
       navigate('/login', { state: { notice: 'Account created. Please sign in.' } })
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Unable to create account.'
-          : 'Unable to create account.',
-      )
+      setError(errorMessage(err, 'Unable to create account.'))
     } finally {
       setSubmitting(false)
     }

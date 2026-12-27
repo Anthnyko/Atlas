@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 import { assignTag, createCard, createTag, getCards, removeTag, updateCard, type Card, type Tag } from '../api/cards'
 import { searchTags } from '../api/search'
 
@@ -52,11 +52,7 @@ export default function CardEditor() {
       setCard(saved)
       navigate(`/deck/${deckId}`, { replace: true })
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Could not save card.'
-          : 'Could not save card.',
-      )
+      setError(errorMessage(err, 'Could not save card.'))
     } finally {
       setSaving(false)
     }
@@ -81,11 +77,7 @@ export default function CardEditor() {
       )
       setTagName('')
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Could not add tag.'
-          : 'Could not add tag.',
-      )
+      setError(errorMessage(err, 'Could not add tag.'))
     }
   }
 

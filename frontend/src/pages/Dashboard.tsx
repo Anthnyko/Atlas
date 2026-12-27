@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 import DeckCard from '../components/DeckCard'
 import { createDeck, deleteDeck, getDecks, type Deck } from '../api/decks'
 
@@ -34,11 +34,7 @@ export default function Dashboard() {
       setDecks((items) => [...items, deck])
       setName('')
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Could not create deck.'
-          : 'Could not create deck.',
-      )
+      setError(errorMessage(err, 'Could not create deck.'))
     } finally {
       setCreating(false)
     }

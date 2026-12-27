@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 import {
   getNextCard,
   getProgress,
@@ -43,11 +43,7 @@ export default function StudySession() {
       await startSession(deckId)
       await Promise.all([next(), getProgress(deckId).then(setProgress)])
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Could not start study session.'
-          : 'Could not start study session.',
-      )
+      setError(errorMessage(err, 'Could not start study session.'))
     } finally {
       setLoading(false)
     }

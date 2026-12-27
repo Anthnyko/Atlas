@@ -1,9 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 import { useAuth } from '../context/AuthContext'
-
-const messageFor = (error: unknown) => axios.isAxiosError(error) ? error.response?.data?.detail ?? 'Unable to sign in.' : 'Unable to sign in.'
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -24,7 +22,7 @@ export default function Login() {
       await login({ email, password })
       navigate(location.state?.from?.pathname ?? '/')
     } catch (err) {
-      setError(messageFor(err))
+      setError(errorMessage(err, 'Unable to sign in.'))
     } finally {
       setSubmitting(false)
     }

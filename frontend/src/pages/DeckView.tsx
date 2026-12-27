@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 import CardItem from '../components/CardItem'
 import { assignTag, createTag, deleteCard, getCards, type Card } from '../api/cards'
 import { searchTags } from '../api/search'
@@ -58,11 +58,7 @@ export default function DeckView() {
       await assignTag(card.id, tag.id);
       await load()
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Could not assign tag.'
-          : 'Could not assign tag.',
-      )
+      setError(errorMessage(err, 'Could not assign tag.'))
     }
   }
 
