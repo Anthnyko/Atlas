@@ -18,7 +18,7 @@ def serialize_deck(deck: Deck, db: Session, user_id: int) -> dict:
         "id": deck.id,
         "name": deck.name,
         "description": deck.description,
-        "due_cards": get_study_counts(deck.id, user_id, db)["due_cards"],
+        **get_study_counts(deck.id, user_id, db),
     }
 
 

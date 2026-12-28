@@ -52,7 +52,7 @@ describe('session', () => {
     vi.spyOn(api, 'get').mockRejectedValue(httpError(401, 'Invalid or expired token.'))
     renderApp()
 
-    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
+    expect(await screen.findByText('Sign in to Atlas')).toBeInTheDocument()
     expect(saved.has('atlas_token')).toBe(false)
   })
 
@@ -60,7 +60,7 @@ describe('session', () => {
     const get = vi.spyOn(api, 'get')
     renderApp()
 
-    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
+    expect(await screen.findByText('Sign in to Atlas')).toBeInTheDocument()
     expect(get).not.toHaveBeenCalled()
   })
 
@@ -70,8 +70,8 @@ describe('session', () => {
     vi.spyOn(api, 'post').mockRejectedValue(networkError)
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Logout' }))
-    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
+    expect(await screen.findByText('Sign in to Atlas')).toBeInTheDocument()
     expect(saved.has('atlas_token')).toBe(false)
   })
 

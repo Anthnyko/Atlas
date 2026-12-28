@@ -50,52 +50,46 @@ export default function Dashboard() {
     }
   }
 
+  const due = decks.reduce((total, deck) => total + (deck.due_cards ?? 0), 0)
+
   return (
     <main className="page-container">
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mb-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-bold">Your decks</h1>
-          <p className="mt-1 text-slate-500">
-            Pick up where your memory left off.
-          </p>
+          <h1>Your decks</h1>
+          {!loading && decks.length > 0 && (
+            <p className="mt-1 text-sm tabular-nums text-ink-soft">
+              {due ? `${due} ${due === 1 ? 'card' : 'cards'} due for review` : 'No cards due for review'}
+            </p>
+          )}
         </div>
-        <form onSubmit={addDeck} className="flex gap-2">
+        <form onSubmit={addDeck} className="flex gap-2 sm:w-80">
           <input
-            className="field mt-0"
+            className="field"
             placeholder="New deck name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             aria-label="New deck name"
           />
-          <button className="button-primary" disabled={creating}>
+          <button className="button-secondary" disabled={creating}>
             {creating ? 'Creating…' : 'Create deck'}
           </button>
         </form>
       </div>
 
-      {error && (
-        <p className="mb-5 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
+      {error && <p className="alert mb-6">{error}</p>}
       {loading ? (
-        <p className="text-slate-500">Loading decks…</p>
+        <p className="text-sm text-ink-muted">Loading decks…</p>
       ) : decks.length ? (
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="rows">
           {decks.map((deck) => (
-            <DeckCard
-              key={deck.id}
-              deck={deck}
-              onDelete={removeDeck}
-            />
+            <DeckCard key={deck.id} deck={deck} onDelete={removeDeck} />
           ))}
         </section>
       ) : (
-        <section className="panel text-center">
-          <h2 className="font-semibold">No decks yet</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Create your first deck above to get started.
-          </p>
+        <section className="panel">
+          <h2>No decks yet</h2>
+          <p className="mt-1 text-sm text-ink-soft">Name your first deck above, then add cards to it</p>
         </section>
       )}
     </main>

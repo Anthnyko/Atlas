@@ -12,8 +12,8 @@ import Search from '../pages/Search'
 
 function ProtectedLayout() {
   const { user, loading, unreachable, retry } = useAuth(); const location = useLocation()
-  if (loading) return <main className="flex min-h-screen items-center justify-center text-slate-500">Loading…</main>
-  if (unreachable) return <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center text-slate-500">
+  if (loading) return <main className="flex min-h-screen items-center justify-center text-ink-soft">Loading…</main>
+  if (unreachable) return <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center text-ink-soft">
     <p>Can’t reach the server. It may be waking up, which can take a minute.</p>
     <button className="button-primary" onClick={retry}>Try again</button>
   </main>

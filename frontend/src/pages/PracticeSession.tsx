@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import IndexCard from '../components/IndexCard'
 
 import { getPracticeCards } from '../api/study'
 
@@ -66,89 +67,45 @@ export default function PracticeSession() {
 
   return (
     <main className="page-container max-w-3xl">
-      <Link
-        to={`/deck/${deckId}`}
-        className="text-sm font-medium text-indigo-700 hover:underline"
-      >
-        ← Back to deck
-      </Link>
-
-      <div className="mt-4">
-        <h1 className="text-3xl font-bold">Practice Mode</h1>
-
+      <Link to={`/deck/${deckId}`} className="link">← Back to deck</Link>
+      <div className="mt-4 flex items-end justify-between gap-4">
+        <h1>Practice</h1>
         {!complete && cards.length > 0 && (
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="pb-1 text-sm tabular-nums text-ink-soft">
             Card {currentIndex + 1} of {cards.length}
           </p>
         )}
       </div>
 
-      {error && (
-        <p className="mt-5 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="mt-8 text-slate-500">
-          Loading cards...
-        </p>
-      ) : complete ? (
-        <section className="panel mt-8 text-center">
-          <h2 className="text-2xl font-bold">
-            Practice complete
-          </h2>
-
-          <p className="mt-2 text-slate-500">
-            You've reviewed all cards in this deck.
-          </p>
-
-          <Link
-            className="button-primary mt-5"
-            to={`/deck/${deckId}`}
-          >
-            Back to deck
-          </Link>
-        </section>
-      ) : (
-        card && (
-          <section className="panel mt-8">
-            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-              Question
+      {error && <p className="alert mt-6">{error}</p>}
+      <div className="mt-8">
+        {loading ? (
+          <p className="text-sm text-ink-muted">Loading cards…</p>
+        ) : complete ? (
+          <section className="panel">
+            <h2>{cards.length ? 'Practice complete' : 'This deck is empty'}</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              {cards.length ? 'You went through every card in this deck' : 'Add a card to start practicing'}
             </p>
-
-            <p className="mt-4 min-h-24 whitespace-pre-wrap text-xl">
-              {card.front}
-            </p>
-
-            {revealed ? (
-              <div className="mt-8 border-t border-slate-200 pt-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
-                  Answer
-                </p>
-
-                <p className="mt-3 whitespace-pre-wrap text-lg">
-                  {card.back}
-                </p>
-
-                <button
-                  className="button-primary mt-7 w-full py-3"
-                  onClick={nextCard}
-                >
-                  Next Card
-                </button>
-              </div>
-            ) : (
-              <button
-                className="button-primary mt-8 w-full py-3"
-                onClick={() => setRevealed(true)}
-              >
-                Reveal Answer
-              </button>
-            )}
+            <Link className="button-primary mt-6" to={`/deck/${deckId}`}>Back to deck</Link>
           </section>
-        )
-      )}
+        ) : card ? (
+          <IndexCard
+            key={card.id}
+            front={card.front}
+            back={card.back}
+            revealed={revealed}
+            waiting={cards.length - currentIndex - 1}
+          >
+            <button
+              className="button-primary h-11 w-full"
+              onClick={revealed ? nextCard : () => setRevealed(true)}
+            >
+              {revealed ? 'Next card' : 'Reveal answer'}
+            </button>
+          </IndexCard>
+        ) : null}
+      </div>
     </main>
   )
 }

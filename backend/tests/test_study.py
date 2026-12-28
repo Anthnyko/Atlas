@@ -74,3 +74,13 @@ def test_search_only_returns_own_results(client, alice_headers, bob_headers, kin
         assert (found.status_code, found.json()) == (200, [])
     found = client.get(f"/search/{kind}", params={"q": "secret"}, headers=alice_headers)
     assert len(found.json()) == 1
+
+
+def test_deck_list_reports_new_and_total_cards(client, alice_headers):
+    deck = make_deck(client, alice_headers)
+    reviewed = make_card(client, alice_headers, deck["id"])
+    make_card(client, alice_headers, deck["id"])
+    answer(client, alice_headers, reviewed["id"], quality=4)
+
+    [listed] = client.get("/decks/", headers=alice_headers).json()
+    assert (listed["due_cards"], listed["new_cards"], listed["total_cards"]) == (0, 1, 2)

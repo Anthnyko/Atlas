@@ -95,23 +95,12 @@ export default function CardEditor() {
   if (!Number.isInteger(deckId)) return <main className="page-container">Invalid deck.</main>
   return (
     <main className="page-container max-w-3xl">
-      <Link
-        to={`/deck/${deckId}`}
-        className="text-sm font-medium text-indigo-700 hover:underline"
-      >
-        ← Back to deck
-      </Link>
-      <h1 className="mt-2 text-3xl font-bold">
-        {card ? 'Edit card' : 'New card'}
-      </h1>
-      <form className="panel mt-6 space-y-5" onSubmit={save}>
-        {error && (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-            {error}
-          </p>
-        )}
-        <label className="block text-sm font-medium">
-          Front
+      <Link to={`/deck/${deckId}`} className="link">← Back to deck</Link>
+      <h1 className="mt-4">{card ? 'Edit card' : 'New card'}</h1>
+      <form className="panel mt-6 space-y-6" onSubmit={save}>
+        {error && <p className="alert">{error}</p>}
+        <label className="label">
+          <span>Front</span>
           <textarea
             className="field min-h-28"
             value={front}
@@ -119,8 +108,8 @@ export default function CardEditor() {
             required
           />
         </label>
-        <label className="block text-sm font-medium">
-          Back
+        <label className="label">
+          <span>Back</span>
           <textarea
             className="field min-h-28"
             value={back}
@@ -130,44 +119,40 @@ export default function CardEditor() {
         </label>
         <div>
           <p className="text-sm font-medium">Tags</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <button
-                type="button"
-                key={tag.id}
-                onClick={() => deleteTag(tag)}
-                className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-rose-50 hover:text-rose-700"
-                title="Remove tag"
-              >
-                {tag.name} ×
+          {tags.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {tags.map((tag) => (
+                <button
+                  type="button"
+                  key={tag.id}
+                  onClick={() => deleteTag(tag)}
+                  className="tag py-1 transition-colors duration-150 hover:bg-danger-wash hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-sea"
+                  title="Remove tag"
+                >
+                  {tag.name} ×
+                </button>
+              ))}
+            </div>
+          )}
+          {card ? (
+            <div className="mt-2 flex gap-2">
+              <input
+                className="field"
+                value={tagName}
+                onChange={(e) => setTagName(e.target.value)}
+                placeholder="New tag"
+                aria-label="New tag"
+              />
+              <button type="button" className="button-secondary" onClick={addTag}>
+                Add tag
               </button>
-            ))}
-          </div>
-          <div className="mt-3 flex gap-2">
-            <input
-              className="field mt-0"
-              value={tagName}
-              onChange={(e) => setTagName(e.target.value)}
-              placeholder="Add a tag"
-            />
-            <button
-              type="button"
-              className="button-secondary shrink-0"
-              onClick={addTag}
-            >
-              Add tag
-            </button>
-          </div>
-          {!card && (
-            <p className="mt-2 text-xs text-slate-500">
-              Save the card first, then you can add tags.
-            </p>
+            </div>
+          ) : (
+            <p className="mt-1 text-sm text-ink-muted">Save the card first, then edit it to add tags</p>
           )}
         </div>
-        <div className="flex justify-end gap-2">
-          <Link className="button-secondary" to={`/deck/${deckId}`}>
-            Cancel
-          </Link>
+        <div className="flex justify-end gap-2 border-t pt-6">
+          <Link className="button-secondary" to={`/deck/${deckId}`}>Cancel</Link>
           <button className="button-primary" disabled={saving}>
             {saving ? 'Saving…' : 'Save card'}
           </button>
