@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { startTransition, useEffect, useState, ViewTransition, type FormEvent } from 'react'
 import { errorMessage } from '../api/errors'
 import DeckCard from '../components/DeckCard'
 import { createDeck, deleteDeck, getDecks, type Deck } from '../api/decks'
@@ -44,7 +44,7 @@ export default function Dashboard() {
     if (!window.confirm(`Delete “${deck.name}”? This cannot be undone.`)) return
     try {
       await deleteDeck(deck.id);
-      setDecks((items) => items.filter((item) => item.id !== deck.id))
+      startTransition(() => setDecks((items) => items.filter((item) => item.id !== deck.id)))
     } catch {
       setError('Could not delete deck.')
     }
@@ -57,11 +57,14 @@ export default function Dashboard() {
       <div className="mb-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
           <h1>Your decks</h1>
-          {!loading && decks.length > 0 && (
-            <p className="mt-1 text-sm tabular-nums text-ink-soft">
-              {due ? `${due} ${due === 1 ? 'card' : 'cards'} due for review` : 'No cards due for review'}
-            </p>
-          )}
+          {/* Takes up its line while loading, so the list below doesn't jump. */}
+          <div className="mt-1 min-h-5 text-sm tabular-nums text-ink-soft">
+            {!loading && decks.length > 0 && (
+              <p className="arrive">
+                {due ? `${due} ${due === 1 ? 'card' : 'cards'} due for review` : 'No cards due for review'}
+              </p>
+            )}
+          </div>
         </div>
         <form onSubmit={addDeck} className="flex gap-2 sm:w-80">
           <input
@@ -79,15 +82,17 @@ export default function Dashboard() {
 
       {error && <p className="alert mb-6">{error}</p>}
       {loading ? (
-        <p className="text-sm text-ink-muted">Loading decks…</p>
+        <p className="loading">Loading decks…</p>
       ) : decks.length ? (
-        <section className="rows">
+        <section className="rows stagger">
           {decks.map((deck) => (
-            <DeckCard key={deck.id} deck={deck} onDelete={removeDeck} />
+            <ViewTransition key={deck.id} default="none" exit="row-out" update="row">
+              <DeckCard deck={deck} onDelete={removeDeck} />
+            </ViewTransition>
           ))}
         </section>
       ) : (
-        <section className="panel">
+        <section className="panel arrive">
           <h2>No decks yet</h2>
           <p className="mt-1 text-sm text-ink-soft">Name your first deck above, then add cards to it</p>
         </section>

@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import BackLink from '../components/BackLink'
+import { dropCard } from '../components/dropCard'
 import IndexCard from '../components/IndexCard'
 import ScaleBar from '../components/ScaleBar'
 import {
@@ -29,8 +31,9 @@ export default function StudySession() {
   const [complete, setComplete] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const cardRef = useRef<HTMLElement>(null)
 
-  const next = useCallback(async () => {
+  const next = useCallback(async (graded = false) => {
     const response = await getNextCard(deckId)
     const result =
       response.card ??
@@ -41,6 +44,7 @@ export default function StudySession() {
             back: response.back ?? '',
           }
         : null)
+    if (graded) dropCard(cardRef.current)
     setCard(result)
     setComplete(!result)
     setRevealed(false)
@@ -67,7 +71,7 @@ export default function StudySession() {
     setLoading(true)
     try {
       await submitAnswer(card.card_id, quality)
-      await Promise.all([next(), getProgress(deckId).then(setProgress)])
+      await Promise.all([next(true), getProgress(deckId).then(setProgress)])
     } catch {
       setError('Could not record your answer.')
     } finally {
@@ -80,7 +84,7 @@ export default function StudySession() {
   }
   return (
     <main className="page-container max-w-3xl">
-      <Link to={`/deck/${deckId}`} className="link">← Back to deck</Link>
+      <BackLink to={`/deck/${deckId}`}>Back to deck</BackLink>
       <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <h1>Study session</h1>
         {progress && (
@@ -93,44 +97,49 @@ export default function StudySession() {
       {error && <p className="alert mt-6">{error}</p>}
       <div className="mt-8">
         {loading && !card && !complete ? (
-          <p className="text-sm text-ink-muted">Loading next card…</p>
-        ) : complete ? (
-          <section className="panel">
-            <h2>Session complete</h2>
-            <p className="mt-1 text-sm text-ink-soft">No cards in this deck are waiting right now</p>
-            <Link className="button-primary mt-6" to={`/deck/${deckId}`}>Back to deck</Link>
-          </section>
-        ) : card ? (
-          <IndexCard
-            key={card.card_id}
-            front={card.front}
-            back={card.back}
-            revealed={revealed}
-            waiting={progress ? progress.due_cards + progress.new_cards - 1 : 0}
-          >
-            {revealed ? (
-              <>
-                <p className="text-sm text-ink-soft">How well did you remember it?</p>
-                <div className="mt-3 grid grid-cols-4 gap-2">
-                  {GRADES.map(({ label, quality }) => (
-                    <button
-                      key={label}
-                      className="button-secondary h-11 px-2"
-                      onClick={() => void answer(quality)}
-                      disabled={loading}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <button className="button-primary h-11 w-full" onClick={() => setRevealed(true)}>
-                Reveal answer
-              </button>
-            )}
-          </IndexCard>
-        ) : null}
+          <p className="loading">Loading next card…</p>
+        ) : (
+          <div className="arrive">
+            {complete ? (
+              <section className="panel">
+                <h2>Session complete</h2>
+                <p className="mt-1 text-sm text-ink-soft">No cards in this deck are waiting right now</p>
+                <Link className="button-primary mt-6" to={`/deck/${deckId}`}>Back to deck</Link>
+              </section>
+            ) : card ? (
+              <IndexCard
+                key={card.card_id}
+                ref={cardRef}
+                front={card.front}
+                back={card.back}
+                revealed={revealed}
+                waiting={progress ? progress.due_cards + progress.new_cards - 1 : 0}
+              >
+                {revealed ? (
+                  <>
+                    <p className="text-sm text-ink-soft">How well did you remember it?</p>
+                    <div className="mt-3 grid grid-cols-4 gap-2">
+                      {GRADES.map(({ label, quality }) => (
+                        <button
+                          key={label}
+                          className="button-secondary h-11 px-2"
+                          onClick={() => void answer(quality)}
+                          disabled={loading}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <button className="button-primary h-11 w-full" onClick={() => setRevealed(true)}>
+                    Reveal answer
+                  </button>
+                )}
+              </IndexCard>
+            ) : null}
+          </div>
+        )}
       </div>
     </main>
   )

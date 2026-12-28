@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import BackLink from '../components/BackLink'
 import { assignTag, createCard, createTag, getCards, removeTag, updateCard, type Card, type Tag } from '../api/cards'
 import { searchTags } from '../api/search'
 
@@ -95,7 +96,7 @@ export default function CardEditor() {
   if (!Number.isInteger(deckId)) return <main className="page-container">Invalid deck.</main>
   return (
     <main className="page-container max-w-3xl">
-      <Link to={`/deck/${deckId}`} className="link">← Back to deck</Link>
+      <BackLink to={`/deck/${deckId}`}>Back to deck</BackLink>
       <h1 className="mt-4">{card ? 'Edit card' : 'New card'}</h1>
       <form className="panel mt-6 space-y-6" onSubmit={save}>
         {error && <p className="alert">{error}</p>}
@@ -126,7 +127,7 @@ export default function CardEditor() {
                   type="button"
                   key={tag.id}
                   onClick={() => deleteTag(tag)}
-                  className="tag py-1 transition-colors duration-150 hover:bg-danger-wash hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-sea"
+                  className="tag arrive py-1 transition-colors duration-150 hover:bg-danger-wash hover:text-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-sea"
                   title="Remove tag"
                 >
                   {tag.name} ×

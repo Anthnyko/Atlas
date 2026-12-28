@@ -56,10 +56,10 @@ export default function Search() {
 
       {error && <p className="alert mt-6">{error}</p>}
       {searched && (
-        <div className="mt-8 space-y-8">
+        <div className="arrive mt-8 space-y-8">
           <ResultGroup title="Decks" empty="No matching decks">
             {decks.length > 0 && (
-              <div className="rows overflow-hidden">
+              <div className="rows stagger overflow-hidden">
                 {decks.map((deck) => (
                   <ResultLink key={deck.id} to={`/deck/${deck.id}`} title={deck.name} detail={deck.description} />
                 ))}
@@ -68,7 +68,7 @@ export default function Search() {
           </ResultGroup>
           <ResultGroup title="Cards" empty="No matching cards">
             {cards.length > 0 && (
-              <div className="rows overflow-hidden">
+              <div className="rows stagger overflow-hidden">
                 {cards.map((card) => (
                   <ResultLink key={card.id} to={`/deck/${card.deck_id}`} title={card.front} detail={card.back} />
                 ))}
