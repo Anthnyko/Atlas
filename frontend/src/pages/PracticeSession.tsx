@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import axios from 'axios'
+import { errorMessage } from '../api/errors'
 
 import { getPracticeCards } from '../api/study'
 
@@ -35,11 +35,7 @@ export default function PracticeSession() {
         setComplete(true)
       }
     } catch (err) {
-      setError(
-        axios.isAxiosError(err)
-          ? err.response?.data?.detail ?? 'Could not load cards.'
-          : 'Could not load cards.'
-      )
+      setError(errorMessage(err, 'Could not load cards.'))
     } finally {
       setLoading(false)
     }

@@ -8,6 +8,7 @@ from app.models.deck import Deck
 from app.models.review_history import ReviewHistory
 from app.models.user import User
 from app.schemas.card import CardCreate, CardOut, CardUpdate
+from app.schemas.fields import DatabaseId
 
 router = APIRouter(prefix="/cards", tags=["cards"])
 
@@ -30,13 +31,13 @@ def create_card(card: CardCreate, db: Session = Depends(get_db), current_user: U
 
 
 @router.get("/{deck_id}", response_model=list[CardOut])
-def list_cards(deck_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def list_cards(deck_id: DatabaseId, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     get_owned_deck(deck_id, db, current_user)
     return db.query(Card).filter(Card.deck_id == deck_id).order_by(Card.id).all()
 
 
 @router.put("/{card_id}", response_model=CardOut)
-def update_card(card_id: int, payload: CardUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def update_card(card_id: DatabaseId, payload: CardUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     card = db.query(Card).filter(Card.id == card_id).first()
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found.")
@@ -49,7 +50,7 @@ def update_card(card_id: int, payload: CardUpdate, db: Session = Depends(get_db)
 
 
 @router.delete("/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_card(card_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def delete_card(card_id: DatabaseId, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     card = db.query(Card).filter(Card.id == card_id).first()
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found.")

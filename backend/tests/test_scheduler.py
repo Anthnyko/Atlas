@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from app.core.scheduler import MIN_EASE_FACTOR, schedule_next_review
+from app.core.scheduler import MAX_INTERVAL_DAYS, MIN_EASE_FACTOR, schedule_next_review
 
 
 NOW = datetime(2026, 1, 1, 12, 0, 0)
@@ -59,3 +59,14 @@ def test_sm2_never_reduces_ease_below_minimum():
 def test_sm2_rejects_invalid_quality(quality):
     with pytest.raises(ValueError, match="0 through 5"):
         schedule_next_review(quality=quality, now=NOW)
+
+
+def test_sm2_interval_has_an_upper_limit():
+    result = schedule_next_review(
+        quality=5,
+        repetitions=20,
+        interval=MAX_INTERVAL_DAYS,
+        ease_factor=4.0,
+        now=NOW,
+    )
+    assert result.interval == MAX_INTERVAL_DAYS

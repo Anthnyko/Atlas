@@ -1,14 +1,14 @@
 from pydantic import BaseModel
+from app.schemas.fields import DeckDescription, DeckName
 
-class DeckBase(BaseModel):
-    name: str
-    description: str | None = None # allows for no description
+class DeckCreate(BaseModel):
+    name: DeckName
+    description: DeckDescription | None = None # allows for no description
 
-class DeckCreate(DeckBase):
-    pass
-
-class DeckOut(DeckBase):
+class DeckOut(BaseModel):
     id: int
+    name: str
+    description: str | None = None
     due_cards: int = 0
 
     class Config:

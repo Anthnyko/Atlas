@@ -2,6 +2,7 @@ from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from app.core.body_limit import BodySizeLimitMiddleware
 from app.db.session import SessionLocal
 from app.routers import auth, decks, cards, study, search, tags
 
@@ -13,6 +14,8 @@ origins = [
     "http://127.0.0.1:5173"
 ]
 
+# Added before CORS so its error responses still get CORS headers.
+app.add_middleware(BodySizeLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,

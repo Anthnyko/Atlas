@@ -6,23 +6,37 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: atlas_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:password@localhost:5432/flashcards
-      JWT_SECRET: ci-test-secret-only
-      JWT_ALGORITHM: HS256
-      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      # The tests wipe this database, so it is separate from DATABASE_URL.
+      TEST_DATABASE_URL: postgresql://postgres:password@localhost:5432/atlas_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install backend dependencies
-        run: pip install -r backend/requirements.txt
-        working-directory: .
-      - name: Run backend tests
+        run: pip install -r requirements.txt
+        working-directory: backend
+      - name: Run backend tests and migrations on PostgreSQL
         run: pytest
         working-directory: backend
 
@@ -38,6 +52,33 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
         working-directory: frontend
+      - name: Lint
+        run: npm run lint
+        working-directory: frontend
       - name: Run frontend tests
         run: npm test
         working-directory: frontend
+      - name: Build
+        run: npm run build
+        working-directory: frontend
+
+  # Separate job: a newly published advisory can fail it without a code change.
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Audit frontend packages
+        run: npm audit --audit-level=high
+        working-directory: frontend
+      # The ignored advisories are in python-jose and its ecdsa dependency and
+      # have no fix. They concern public-key signing; Atlas only allows HS256/384/512.
+      - name: Audit backend packages
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt --ignore-vuln PYSEC-2026-4298 --ignore-vuln PYSEC-2026-1325

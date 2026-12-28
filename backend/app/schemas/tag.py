@@ -1,13 +1,12 @@
 from pydantic import BaseModel
+from app.schemas.fields import TagName
 
-class TagBase(BaseModel):
-    name: str
+class TagCreate(BaseModel):
+    name: TagName
 
-class TagCreate(TagBase):
-    pass
-
-class TagOut(TagBase):
+class TagOut(BaseModel):
     id: int
+    name: str
 
     class Config:
         from_attributes = True
