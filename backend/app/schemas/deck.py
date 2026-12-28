@@ -10,6 +10,8 @@ class DeckOut(BaseModel):
     name: str
     description: str | None = None
     due_cards: int = 0
+    new_cards: int | None = None
+    total_cards: int | None = None
 
     class Config:
         from_attributes = True # allows pydantic to read ORM objects

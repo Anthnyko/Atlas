@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { searchCards, searchDecks, searchTags } from '../api/search'
 import type { Card, Tag } from '../api/cards'
@@ -39,17 +39,13 @@ export default function Search() {
   }
 
   return (
-    <main className="page-container max-w-4xl">
-      <h1 className="text-3xl font-bold">
-        Search
-      </h1>
-      <p className="mt-1 text-slate-500">
-        Find cards, decks, and tags across your collection.
-      </p>
+    <main className="page-container max-w-3xl">
+      <h1>Search</h1>
       <form className="mt-6 flex gap-2" onSubmit={submit}>
         <input
-          className="field mt-0"
-          placeholder="What are you looking for?"
+          className="field"
+          placeholder="Cards, decks and tags"
+          aria-label="Search cards, decks and tags"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -58,52 +54,33 @@ export default function Search() {
         </button>
       </form>
 
-      {error && (
-        <p className="mt-5 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
+      {error && <p className="alert mt-6">{error}</p>}
       {searched && (
-        <div className="mt-8 space-y-7">
-          <ResultGroup title="Decks" empty="No matching decks.">
-            {decks.map((deck) => (
-              <Link
-                key={deck.id}
-                to={`/deck/${deck.id}`}
-                className="block rounded-lg border border-slate-200 p-4 hover:border-indigo-300 hover:bg-indigo-50"
-              >
-                <p className="font-semibold">{deck.name}</p>
-                {deck.description && (
-                  <p className="mt-1 text-sm text-slate-500">
-                    {deck.description}
-                  </p>
-                )}
-              </Link>
-            ))}
+        <div className="mt-8 space-y-8">
+          <ResultGroup title="Decks" empty="No matching decks">
+            {decks.length > 0 && (
+              <div className="rows overflow-hidden">
+                {decks.map((deck) => (
+                  <ResultLink key={deck.id} to={`/deck/${deck.id}`} title={deck.name} detail={deck.description} />
+                ))}
+              </div>
+            )}
           </ResultGroup>
-          <ResultGroup title="Cards" empty="No matching cards.">
-            {cards.map((card) => (
-              <Link
-                key={card.id}
-                to={`/deck/${card.deck_id}`}
-                className="block rounded-lg border border-slate-200 p-4 hover:border-indigo-300 hover:bg-indigo-50"
-              >
-                <p className="font-medium">{card.front}</p>
-                <p className="mt-1 text-sm text-slate-500">
-                  {card.back}
-                </p>
-              </Link>
-            ))}
+          <ResultGroup title="Cards" empty="No matching cards">
+            {cards.length > 0 && (
+              <div className="rows overflow-hidden">
+                {cards.map((card) => (
+                  <ResultLink key={card.id} to={`/deck/${card.deck_id}`} title={card.front} detail={card.back} />
+                ))}
+              </div>
+            )}
           </ResultGroup>
-          <ResultGroup title="Tags" empty="No matching tags.">
-            {tags.map((tag) => (
-              <span
-                key={tag.id}
-                className="inline-block rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700"
-              >
-                {tag.name}
-              </span>
-            ))}
+          <ResultGroup title="Tags" empty="No matching tags">
+            {tags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {tags.map((tag) => <span key={tag.id} className="tag">{tag.name}</span>)}
+              </div>
+            )}
           </ResultGroup>
         </div>
       )}
@@ -111,25 +88,23 @@ export default function Search() {
   )
 }
 
-function ResultGroup({
-  title,
-  empty,
-  children,
-}: {
-  title: string
-  empty: string
-  children: React.ReactNode
-}) {
-  const entries = Array.isArray(children) ? children : [children]
+function ResultLink({ to, title, detail }: { to: string; title: string; detail?: string | null }) {
+  return (
+    <Link
+      to={to}
+      className="block px-4 py-3 text-sm transition-colors duration-150 hover:bg-raised focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sea sm:px-6"
+    >
+      <p className="font-medium [overflow-wrap:anywhere]">{title}</p>
+      {detail && <p className="text-ink-soft [overflow-wrap:anywhere]">{detail}</p>}
+    </Link>
+  )
+}
 
+function ResultGroup({ title, empty, children }: { title: string; empty: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">{title}</h2>
-      {entries.filter(Boolean).length ? (
-        <div className="space-y-2">{children}</div>
-      ) : (
-        <p className="text-sm text-slate-500">{empty}</p>
-      )}
+      <h2 className="mb-3">{title}</h2>
+      {children || <p className="text-sm text-ink-muted">{empty}</p>}
     </section>
   )
 }

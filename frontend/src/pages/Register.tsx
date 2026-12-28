@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import AuthLayout from '../components/AuthLayout'
 import { register } from '../api/auth'
 
 export default function Register() {
@@ -25,22 +26,12 @@ export default function Register() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <form className="panel w-full max-w-md space-y-5" onSubmit={submit}>
-        <div>
-          <h1 className="text-2xl font-bold">Create account</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Start building your memory practice.
-          </p>
-        </div>
-
-        {error && (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-            {error}
-          </p>
-        )}
-        <label className="block text-sm font-medium">
-          Email
+    <AuthLayout>
+      <form className="space-y-5" onSubmit={submit}>
+        <h1>Create your account</h1>
+        {error && <p className="alert">{error}</p>}
+        <label className="label">
+          <span>Email</span>
           <input
             className="field"
             type="email"
@@ -50,8 +41,8 @@ export default function Register() {
             autoComplete="email"
           />
         </label>
-        <label className="block text-sm font-medium">
-          Password
+        <label className="label">
+          <span>Password</span>
           <input
             className="field"
             type="password"
@@ -62,19 +53,14 @@ export default function Register() {
             autoComplete="new-password"
           />
         </label>
-        <button className="button-primary w-full" disabled={submitting}>
+        <button className="button-primary h-11 w-full" disabled={submitting}>
           {submitting ? 'Creating…' : 'Create account'}
         </button>
-        <p className="text-center text-sm text-slate-500">
+        <p className="text-sm text-ink-soft">
           Already registered?{' '}
-          <Link
-            className="font-medium text-indigo-700 hover:underline"
-            to="/login"
-          >
-            Sign in
-          </Link>
+          <Link className="link font-medium text-sea hover:text-sea-deep" to="/login">Sign in</Link>
         </p>
       </form>
-    </main>
+    </AuthLayout>
   )
 }

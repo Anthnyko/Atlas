@@ -4,7 +4,8 @@ import { errorMessage } from '../api/errors'
 import CardItem from '../components/CardItem'
 import { assignTag, createTag, deleteCard, getCards, type Card } from '../api/cards'
 import { searchTags } from '../api/search'
-import { getDeck, type Deck } from '../api/decks'
+import { countsOf, getDeck, type Deck } from '../api/decks'
+import ScaleBar from '../components/ScaleBar'
 
 export default function DeckView() {
   const { id } = useParams()
@@ -41,6 +42,8 @@ export default function DeckView() {
     try {
       await deleteCard(card.id)
       setCards((items) => items.filter((item) => item.id !== card.id))
+      // Refreshes the counts. The card is already gone, so a failure here is not worth an error.
+      getDeck(deckId).then(setDeck).catch(() => undefined)
     } catch {
       setError('Could not delete card.')
     }
@@ -66,75 +69,52 @@ export default function DeckView() {
     return <main className="page-container">Invalid deck.</main>
   }
 
+  const counts = deck && countsOf(deck)
+
   return (
     <main className="page-container">
-      <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <Link
-            to="/"
-            className="text-sm font-medium text-indigo-700 hover:underline"
-          >
-            ← All decks
-          </Link>
-          <h1 className="mt-2 text-3xl font-bold">
-            {deck?.name ?? 'Deck'}
-          </h1>
-          {deck?.description && (
-            <p className="mt-1 text-slate-500">
-              {deck.description}
-            </p>
-          )}
+      <Link to="/" className="link">← All decks</Link>
+      <div className="mb-8 mt-4 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="min-w-0">
+          <h1 className="[overflow-wrap:anywhere]">{deck?.name ?? 'Deck'}</h1>
+          {deck?.description && <p className="mt-1 text-sm text-ink-soft">{deck.description}</p>}
+          {counts && <div className="mt-6 max-w-sm md:w-96"><ScaleBar {...counts} /></div>}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link className="button-secondary" to={`/practice/${deckId}`}>
-            Practice deck
-          </Link>
-          <Link
-            className="button-secondary"
-            to={`/study/${deckId}`}
-          >
-            Study deck
-          </Link>
-          <Link
-            className="button-primary"
-            to={`/deck/${deckId}/edit`}
-          >
-            Add card
-          </Link>
+        <div className="flex gap-2">
+          <Link className="button-primary" to={`/study/${deckId}`}>Study</Link>
+          <Link className="button-secondary" to={`/practice/${deckId}`}>Practice</Link>
+          <Link className="button-secondary" to={`/deck/${deckId}/edit`}>Add card</Link>
         </div>
       </div>
 
-      {error && (
-        <p className="mb-5 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
+      {error && <p className="alert mb-6">{error}</p>}
       {loading ? (
-        <p className="text-slate-500">
-          Loading cards…
-        </p>
+        <p className="text-sm text-ink-muted">Loading cards…</p>
       ) : cards.length ? (
-        <section className="space-y-4">
-          {cards.map((card) => (
-            <CardItem
-              key={card.id}
-              card={card}
-              onEdit={(item) =>
-                navigate(`/deck/${deckId}/edit?card=${item.id}`, {
-                  state: { card: item },
-                })
-              }
-              onDelete={remove}
-              onAssignTag={addTag}
-            />
-          ))}
+        <section className="rounded-xl border bg-white">
+          <div className="hidden gap-x-8 border-b px-6 py-2 text-xs text-ink-muted md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12rem]">
+            <span>Front</span><span>Back</span>
+          </div>
+          <div className="divide-y">
+            {cards.map((card) => (
+              <CardItem
+                key={card.id}
+                card={card}
+                onEdit={(item) =>
+                  navigate(`/deck/${deckId}/edit?card=${item.id}`, {
+                    state: { card: item },
+                  })
+                }
+                onDelete={remove}
+                onAssignTag={addTag}
+              />
+            ))}
+          </div>
         </section>
       ) : (
-        <section className="panel text-center">
-          <h2 className="font-semibold">This deck is empty</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Add a card to begin studying.
-          </p>
+        <section className="panel">
+          <h2>This deck is empty</h2>
+          <p className="mt-1 text-sm text-ink-soft">Add a card to start studying</p>
         </section>
       )}
     </main>

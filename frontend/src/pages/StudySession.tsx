@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import IndexCard from '../components/IndexCard'
+import ScaleBar from '../components/ScaleBar'
 import {
   getNextCard,
   getProgress,
@@ -10,6 +12,13 @@ import {
   type StudyCard,
   type StudyQuality,
 } from '../api/study'
+
+const GRADES: { label: string; quality: StudyQuality }[] = [
+  { label: 'Again', quality: 1 },
+  { label: 'Hard', quality: 3 },
+  { label: 'Good', quality: 4 },
+  { label: 'Easy', quality: 5 },
+]
 
 export default function StudySession() {
   const { id } = useParams()
@@ -71,103 +80,58 @@ export default function StudySession() {
   }
   return (
     <main className="page-container max-w-3xl">
-      <Link
-        to={`/deck/${deckId}`}
-        className="text-sm font-medium text-indigo-700 hover:underline"
-      >
-        ← Back to deck
-      </Link>
-      <div className="mt-4 flex items-end justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Study session</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {progress
-              ? `${progress.new_cards} new · ${progress.due_cards} due`
-              : 'Preparing your cards…'}
-          </p>
-        </div>
+      <Link to={`/deck/${deckId}`} className="link">← Back to deck</Link>
+      <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <h1>Study session</h1>
+        {progress && (
+          <div className="sm:w-64">
+            <ScaleBar due={progress.due_cards} fresh={progress.new_cards} resting={progress.completed_cards} />
+          </div>
+        )}
       </div>
 
-      {error && (
-        <p className="mt-5 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
-      {loading && !card && !complete ? (
-        <p className="mt-8 text-slate-500">Loading next card…</p>
-      ) : complete ? (
-        <section className="panel mt-8 text-center">
-          <h2 className="text-2xl font-bold">
-            Session complete
-          </h2>
-          <p className="mt-2 text-slate-500">
-            There are no more cards to study right now.
-          </p>
-          <Link
-            className="button-primary mt-5"
-            to={`/deck/${deckId}`}
+      {error && <p className="alert mt-6">{error}</p>}
+      <div className="mt-8">
+        {loading && !card && !complete ? (
+          <p className="text-sm text-ink-muted">Loading next card…</p>
+        ) : complete ? (
+          <section className="panel">
+            <h2>Session complete</h2>
+            <p className="mt-1 text-sm text-ink-soft">No cards in this deck are waiting right now</p>
+            <Link className="button-primary mt-6" to={`/deck/${deckId}`}>Back to deck</Link>
+          </section>
+        ) : card ? (
+          <IndexCard
+            key={card.card_id}
+            front={card.front}
+            back={card.back}
+            revealed={revealed}
+            waiting={progress ? progress.due_cards + progress.new_cards - 1 : 0}
           >
-            Back to deck
-          </Link>
-        </section>
-      ) : card ? (
-        <section className="panel mt-8">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-            Question
-          </p>
-          <p className="mt-4 min-h-24 whitespace-pre-wrap text-xl">
-            {card.front}
-          </p>
-          {revealed ? (
-            <div className="mt-8 border-t border-slate-200 pt-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
-                Answer
-              </p>
-              <p className="mt-3 whitespace-pre-wrap text-lg">{card.back}</p>
-              <p className="mt-7 text-sm text-slate-500">
-                How well did you remember it?
-              </p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-4">
-                <button
-                  className="button-danger py-3"
-                  onClick={() => void answer(1)}
-                  disabled={loading}
-                >
-                  Again
-                </button>
-                <button
-                  className="button-secondary py-3"
-                  onClick={() => void answer(3)}
-                  disabled={loading}
-                >
-                  Hard
-                </button>
-                <button
-                  className="button-secondary py-3"
-                  onClick={() => void answer(4)}
-                  disabled={loading}
-                >
-                  Good
-                </button>
-                <button
-                  className="button-primary py-3"
-                  onClick={() => void answer(5)}
-                  disabled={loading}
-                >
-                  Easy
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button
-              className="button-primary mt-8 w-full py-3"
-              onClick={() => setRevealed(true)}
-            >
-              Reveal answer
-            </button>
-          )}
-        </section>
-      ) : null}
+            {revealed ? (
+              <>
+                <p className="text-sm text-ink-soft">How well did you remember it?</p>
+                <div className="mt-3 grid grid-cols-4 gap-2">
+                  {GRADES.map(({ label, quality }) => (
+                    <button
+                      key={label}
+                      className="button-secondary h-11 px-2"
+                      onClick={() => void answer(quality)}
+                      disabled={loading}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <button className="button-primary h-11 w-full" onClick={() => setRevealed(true)}>
+                Reveal answer
+              </button>
+            )}
+          </IndexCard>
+        ) : null}
+      </div>
     </main>
   )
 }

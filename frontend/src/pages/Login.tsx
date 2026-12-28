@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import AuthLayout from '../components/AuthLayout'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
@@ -29,22 +30,12 @@ export default function Login() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <form className="panel w-full max-w-md space-y-5" onSubmit={submit}>
-        <div>
-          <h1 className="text-2xl font-bold">Welcome back</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Sign in to continue reviewing.
-          </p>
-        </div>
-
-        {error && (
-          <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
-            {error}
-          </p>
-        )}
-        <label className="block text-sm font-medium">
-          Email
+    <AuthLayout>
+      <form className="space-y-5" onSubmit={submit}>
+        <h1>Sign in to Atlas</h1>
+        {error && <p className="alert">{error}</p>}
+        <label className="label">
+          <span>Email</span>
           <input
             className="field"
             type="email"
@@ -54,8 +45,8 @@ export default function Login() {
             autoComplete="email"
           />
         </label>
-        <label className="block text-sm font-medium">
-          Password
+        <label className="label">
+          <span>Password</span>
           <input
             className="field"
             type="password"
@@ -65,19 +56,14 @@ export default function Login() {
             autoComplete="current-password"
           />
         </label>
-        <button className="button-primary w-full" disabled={submitting}>
+        <button className="button-primary h-11 w-full" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="text-center text-sm text-slate-500">
+        <p className="text-sm text-ink-soft">
           New here?{' '}
-          <Link
-            className="font-medium text-indigo-700 hover:underline"
-            to="/register"
-          >
-            Create an account
-          </Link>
+          <Link className="link font-medium text-sea hover:text-sea-deep" to="/register">Create an account</Link>
         </p>
       </form>
-    </main>
+    </AuthLayout>
   )
 }

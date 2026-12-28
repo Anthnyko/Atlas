@@ -286,17 +286,16 @@ atlas/
   the Render static host, so reloading a URL like `/deck/4` serves a
   plain Not Found instead of the app.
 - **Grading is invisible.** After grading a card you don't see the
-  next-review date or the new interval, and the dashboard can show
-  "0 cards due" while new cards are still waiting for their first review.
+  next-review date or the new interval.
 - **No landing page.** The root URL goes straight to login when logged
   out; there is no public page explaining the app.
 - **Registration gives no confirmation and doesn't log you in.** After
   signing up you have to log in separately, with no success message.
 - **No success feedback on create/edit.** Creating or editing a deck or
   card gives no confirmation that it worked.
-- **The study page shows no deck name, progress, or what each grade
-  schedules.** You grade blind, without context for where you are in
-  the session.
+- **The study page shows no deck name or what each grade schedules.**
+  The scale bar shows what is left, but you still grade without seeing
+  when a card will come back.
 - **The deck list shows answers beside questions.** Card answers are
   visible in the list view, which spoils self-testing at a glance.
 - **First load is slow on the free tier.** Render spins the service
@@ -308,12 +307,11 @@ atlas/
 - [ ] Replace `window.confirm` / `window.prompt` with in-page
   confirmation dialogs (card delete, deck delete, tag prompt)
 - [ ] SPA fallback on Render so deep links survive a refresh
-- [ ] Show next-review date and interval after each grade, and count
-  new cards in the dashboard's due total
+- [ ] Show next-review date and interval after each grade
 - [ ] Public landing page at the root URL
 - [ ] Registration confirmation + automatic login after signup
 - [ ] Success feedback when creating or editing decks and cards
-- [ ] Study page header with deck name, session progress, and what
+- [ ] Study page header with deck name and what
   each grade schedules
 - [ ] Hide answers in the deck list view
 - [ ] Wire up the existing import/export routers (they exist in

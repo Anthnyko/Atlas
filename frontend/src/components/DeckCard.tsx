@@ -1,19 +1,19 @@
-import { Link, useNavigate } from 'react-router-dom'
-import type { Deck } from '../api/decks'
+import { Link } from 'react-router-dom'
+import { countsOf, type Deck } from '../api/decks'
+import ScaleBar from './ScaleBar'
 
 export default function DeckCard({ deck, onDelete }: { deck: Deck; onDelete?: (deck: Deck) => void }) {
-  const navigate = useNavigate()
-  const due = deck.due_cards ?? deck.due_cards_count ?? 0
-  return <article className="panel flex flex-col gap-4">
+  const counts = countsOf(deck)
+  return <article className="grid items-center gap-4 p-4 sm:px-6 md:grid-cols-[minmax(0,1fr)_16rem_auto] md:gap-8">
     <div className="min-w-0">
-      <h2 className="truncate text-lg font-semibold">{deck.name}</h2>
-      {deck.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{deck.description}</p>}
+      <h2 className="truncate">{deck.name}</h2>
+      {deck.description && <p className="truncate text-sm text-ink-soft">{deck.description}</p>}
     </div>
-    <p className="text-sm text-slate-600"><span className="font-semibold text-indigo-700">{due}</span> cards due</p>
-    <div className="mt-auto flex flex-wrap gap-2">
-      <button className="button-primary" onClick={() => navigate(`/study/${deck.id}`)}>Study</button>
-      <Link className="button-secondary" to={`/deck/${deck.id}`}>View</Link>
-      {onDelete && <button className="button-danger ml-auto" onClick={() => onDelete(deck)}>Delete</button>}
+    {counts ? <ScaleBar {...counts} /> : <p className="text-xs tabular-nums text-ink-muted">{deck.due_cards ?? 0} due</p>}
+    <div className="flex items-center gap-1">
+      <Link className={deck.due_cards ? 'button-primary' : 'button-secondary'} to={`/study/${deck.id}`}>Study</Link>
+      <Link className="button-quiet ml-1" to={`/deck/${deck.id}`}>View</Link>
+      {onDelete && <button className="button-quiet-danger ml-auto" onClick={() => onDelete(deck)}>Delete</button>}
     </div>
   </article>
 }
