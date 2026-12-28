@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <Logo />
       <div className="max-w-lg">
         <p className="font-serif text-[44px] leading-[48px] tracking-[-0.01em]">Flashcards that come back before you forget them</p>
-        <div className="mt-12 flex h-3 border border-ink" aria-hidden="true">
+        <div className="draw mt-12 flex h-3 border border-ink" aria-hidden="true">
           {GAPS.map((days, index) => <span key={days} className={index % 2 ? 'bg-white' : 'bg-sea'} style={{ flex: days }} />)}
         </div>
         <div className="mt-2 flex text-xs tabular-nums text-ink-soft" aria-hidden="true">
@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <section className="flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-12 lg:hidden"><Logo /></div>
-        {children}
+        <div className="arrive">{children}</div>
       </div>
     </section>
   </main>

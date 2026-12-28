@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import { useAuth } from '../context/AuthContext'
@@ -18,7 +19,10 @@ function ProtectedLayout() {
     <button className="button-primary" onClick={retry}>Try again</button>
   </main>
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />
-  return <><Navbar /><Outlet /></>
+  return <>
+    <Navbar />
+    <ViewTransition key={location.pathname} enter="page" exit="page" default="none"><Outlet /></ViewTransition>
+  </>
 }
 
 export default function AppRouter() {

@@ -25,7 +25,7 @@
   .label { @apply block space-y-2 text-sm font-medium; }
   .link { @apply rounded-sm text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sea; }
   .tag { @apply rounded bg-raised px-2 py-0.5 text-xs text-ink-soft; }
-  .alert { @apply rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger; }
+  .alert { @apply arrive rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger; }
 
   /* Text sits on the ruled lines of an index card, so the lines and the text share --rule. */
   .ruled {
@@ -39,11 +39,43 @@
   }
   .ruled-long { --rule: 32px; font-size: 20px; }
 
-  .reveal { animation: reveal 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* The answer opens downwards, so the buttons below slide instead of jumping. */
+  .unfold { display: grid; animation: unfold 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  /* The copy made by dropCard(). */
+  [inert] .unfold { animation: none; }
+
+  .arrive { animation: arrive 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  /* Quick loads never show the message, so it doesn't flash between pages. */
+  /* Lists settle in from the top. Past the eighth row everything arrives together. */
+  .stagger > * { @apply arrive; animation-delay: 210ms; }
+  .stagger > article { @apply bg-white first:rounded-t-xl last:rounded-b-xl; }
+  .stagger > :nth-child(1) { animation-delay: 0ms; }
+  .stagger > :nth-child(2) { animation-delay: 30ms; }
+  .stagger > :nth-child(3) { animation-delay: 60ms; }
+  .stagger > :nth-child(4) { animation-delay: 90ms; }
+  .stagger > :nth-child(5) { animation-delay: 120ms; }
+  .stagger > :nth-child(6) { animation-delay: 150ms; }
+  .stagger > :nth-child(7) { animation-delay: 180ms; }
+  /* Scale bars are drawn from left to right. */
+  .draw { animation: draw 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .loading { @apply arrive text-sm text-ink-muted; animation-delay: 250ms; }
 }
 
-@keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
+@keyframes unfold { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes leave { to { opacity: 0; } }
+
+/* Page changes: AppRouter puts each page in a ViewTransition with this class. */
+::view-transition { pointer-events: none; }
+::view-transition-old(.page) { animation: leave 120ms ease-in both; }
+::view-transition-new(.page) { animation: arrive 260ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* A deleted row fades while the rows below slide up over it. */
+::view-transition-group(.row-out) { z-index: -1; }
+::view-transition-old(.row-out) { animation: leave 200ms ease-in both; }
+::view-transition-group(.row) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { animation: none; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

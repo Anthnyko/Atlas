@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState, ViewTransition } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { errorMessage } from '../api/errors'
+import BackLink from '../components/BackLink'
 import CardItem from '../components/CardItem'
 import { assignTag, createTag, deleteCard, getCards, type Card } from '../api/cards'
 import { searchTags } from '../api/search'
@@ -41,7 +42,7 @@ export default function DeckView() {
     if (!window.confirm('Delete this card?')) return
     try {
       await deleteCard(card.id)
-      setCards((items) => items.filter((item) => item.id !== card.id))
+      startTransition(() => setCards((items) => items.filter((item) => item.id !== card.id)))
       // Refreshes the counts. The card is already gone, so a failure here is not worth an error.
       getDeck(deckId).then(setDeck).catch(() => undefined)
     } catch {
@@ -69,12 +70,21 @@ export default function DeckView() {
     return <main className="page-container">Invalid deck.</main>
   }
 
+  if (loading && !deck) {
+    return (
+      <main className="page-container">
+        <BackLink to="/">All decks</BackLink>
+        <p className="loading mt-8">Loading deck…</p>
+      </main>
+    )
+  }
+
   const counts = deck && countsOf(deck)
 
   return (
     <main className="page-container">
-      <Link to="/" className="link">← All decks</Link>
-      <div className="mb-8 mt-4 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <BackLink to="/">All decks</BackLink>
+      <div className="arrive mb-8 mt-4 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="min-w-0">
           <h1 className="[overflow-wrap:anywhere]">{deck?.name ?? 'Deck'}</h1>
           {deck?.description && <p className="mt-1 text-sm text-ink-soft">{deck.description}</p>}
@@ -88,31 +98,30 @@ export default function DeckView() {
       </div>
 
       {error && <p className="alert mb-6">{error}</p>}
-      {loading ? (
-        <p className="text-sm text-ink-muted">Loading cards…</p>
-      ) : cards.length ? (
-        <section className="rounded-xl border bg-white">
+      {cards.length ? (
+        <section className="arrive rounded-xl border bg-white">
           <div className="hidden gap-x-8 border-b px-6 py-2 text-xs text-ink-muted md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12rem]">
             <span>Front</span><span>Back</span>
           </div>
-          <div className="divide-y">
+          <div className="stagger divide-y">
             {cards.map((card) => (
-              <CardItem
-                key={card.id}
-                card={card}
-                onEdit={(item) =>
-                  navigate(`/deck/${deckId}/edit?card=${item.id}`, {
-                    state: { card: item },
-                  })
-                }
-                onDelete={remove}
-                onAssignTag={addTag}
-              />
+              <ViewTransition key={card.id} default="none" exit="row-out" update="row">
+                <CardItem
+                  card={card}
+                  onEdit={(item) =>
+                    navigate(`/deck/${deckId}/edit?card=${item.id}`, {
+                      state: { card: item },
+                    })
+                  }
+                  onDelete={remove}
+                  onAssignTag={addTag}
+                />
+              </ViewTransition>
             ))}
           </div>
         </section>
       ) : (
-        <section className="panel">
+        <section className="panel arrive">
           <h2>This deck is empty</h2>
           <p className="mt-1 text-sm text-ink-soft">Add a card to start studying</p>
         </section>
