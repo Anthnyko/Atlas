@@ -1,0 +1,33 @@
+name: Refresh check
+
+# Page URLs such as /deck/4 only exist inside the React app, so Render needs a
+# rewrite rule (see Deployment in the README) to serve them on a refresh. That
+# rule lives in the Render dashboard, where the other CI checks can't see it.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "43 9 * * 1"   # Mondays, 09:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load each kind of page directly on the live site
+        env:
+          SITE_URL: https://flashcards-frontend-4k0c.onrender.com
+        run: |
+          failed=0
+          for path in / /login /register /search /deck/1 /deck/1/edit /study/1 /practice/1; do
+            if curl -fsS --retry 3 --max-time 60 "$SITE_URL$path" | grep -q 'id="root"'; then
+              echo "ok    $path"
+            else
+              echo "::error::$path does not load the app. Check the /* to /index.html rewrite rule on Render."
+              failed=1
+            fi
+          done
+          exit $failed

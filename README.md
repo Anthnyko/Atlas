@@ -282,9 +282,6 @@ atlas/
   native `window.confirm` dialog, which some browsers and automated
   environments suppress — the click then does nothing, with no error.
   (Deck delete uses the same pattern.)
-- **Refreshing a deep link returns a 404.** There is no SPA fallback on
-  the Render static host, so reloading a URL like `/deck/4` serves a
-  plain Not Found instead of the app.
 - **Grading is invisible.** After grading a card you don't see the
   next-review date or the new interval.
 - **No landing page.** The root URL goes straight to login when logged
@@ -306,7 +303,6 @@ atlas/
 
 - [ ] Replace `window.confirm` / `window.prompt` with in-page
   confirmation dialogs (card delete, deck delete, tag prompt)
-- [ ] SPA fallback on Render so deep links survive a refresh
 - [ ] Show next-review date and interval after each grade
 - [ ] Public landing page at the root URL
 - [ ] Registration confirmation + automatic login after signup
@@ -329,6 +325,14 @@ atlas/
 ## ☁️ Deployment
 
 Atlas is deployed on Render, with the frontend and backend as separate services. The production frontend is configured with `VITE_API_URL` pointing at the production backend, and the backend's CORS origins include the production frontend URL and the local development URLs.
+
+The frontend static site needs this rule under **Redirects/Rewrites** in the Render dashboard:
+
+| Source | Destination | Action |
+| --- | --- | --- |
+| `/*` | `/index.html` | Rewrite |
+
+Pages like `/deck/4` exist only inside the React app, so without the rule refreshing any page except `/` shows "Not Found". The `Refresh check` workflow loads each kind of page on the live site and fails if the rule is missing. Add the rule again if the static site is ever recreated.
 
 Database migrations do not run automatically on Render. Before deploying a version that adds one, run `alembic upgrade head` from `backend/` with `DATABASE_URL` set to the production database. Unset it afterwards, because it overrides your local `.env` file.
 
